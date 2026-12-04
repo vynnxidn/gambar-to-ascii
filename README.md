@@ -8,58 +8,12 @@ Matriks ASCII V2 bukan sekadar pengubah piksel menjadi karakter. Setiap karakter
 
 
 
-                                 .__wa@@@@@@@@@@@@@@@@&w2__
-                            ._w@@@@@@@BMWFf********fFFMB@@@@B@w__
-                        ._a@@@@BWf*``                    ``**FB@@@@w_
-                      _2@@@Bf``                                 `*M@@@&_.
-                   _2@@BP*`                                    _a*k `9B@@@_
-                 w@@@P`                                      _gR_ .\   `TB@@&_
-              _w@@B^`                                      _a@@@@RE~L     *W@@&_
-             2@@B*                                       _a@@@@BGEE?J       `M@@&_
-           y@@B*                                       _a@@@@@BEEEf f         `B@@E.
-         _@@@F                                   .____WB@BE@BSEE3F .            *B@BL
-        2@@B`                                 _l@@@P*_g@EgEFlEEW~      .          %@@2
-       g@@F                               __a@@@gP _@@@BR#`2EEET       `-_         *@@&
-      g@@F                             **3@@ME@@^u@@@@BF .2EEkH`    ._amF3          `@@&
-     g@@~                             _w@@&g@@Ewu@@@RBF ,2EEF2F`__aEEF3` f           `@@B,
-    2@@F                            .e@@BPC2@WF`GEEBF_< BEEFzEEEEEEF.` ,'             `@@&.
-   2@@E                           _a@M*`.2Bf` ,CBB*_mE aEy`.EEEEEF` ` /                `@@E
-   @@B                           _2Rl_a2PLw~`2GF_aEEB`29*_`3GEEF`   y`                  l@@L
-  2@@F                         _@&B@BP`_#E7 3*`22EEB'u*_@F.aE*`    #                     B@&
-  @@E                      ._g@@MP*`  <yJF '.y2BhGP` yER- ~*      f                      3@@L
- 2@@F                   _wBF*``     _aF.` _EP`@C3` _EEF` `  .    2`                       @@E:
- @@@                 -<*``      ..<f``  ,EB` EB' y@F*      .    NM                        l@@
- @@E                                  .aP`  a*_HC`        .    Jg                         3@@H
- @@E                       _aR>     _<'   ,f`                ..NE                         J@@L
- @@E                   __<CwZ..          `           :     . |2HE                         J@@L
- @@E                   ,#@@@EF~` .      __F         d`     `.L@H@L                        3@@L
- @BE                 _w@@@@FF~*      _wEF`      . aEE    .  .H@LDE                        3@@`
- lmB            .aw@@@EZ__+-      _aEBR` .    .~ EEkF.   :  HW@&A`L                       @BE:
- fEfy              _3HFC_-xp* . .2@P*`,<    _aE'.2E7     Z.L.@@EE` '                     .@BF
-  E^%              __gEwm5_a* _Hf`  `     ,EEF, fEU`   ~ ELlyBEW@E                       2@E.
-  `L\E        __ag@@@@BFP``         . .  2EEE^ .2C`    E~F` EB@L^B&                     .@@h
-   l`V,       `.``___.-    . .    -*.<` 2EB*   ZE'     EHh : E@0, `*-                   gBE:
-    t^Z  ~._____aE-<* __P,:    ,c`~x` _BP`    .F       lWu `i`d@L                      2@@F
-      `x    ``_. ' _#EF:~`  .<fxF*`. /`       F      . `E|  3B_dBL                    2@@F
-       ~..~~`` __mE3F`   ..33=*` .<`         `    . .*  ``  fE9&DL'                  2@@B
-         ,~ _a@F**`    .:~`.,=`.<`_a'               3`a      BHHB.\                 2@@B`
-           `        .~`_.<*`  `_wEf`            .  .*Z.*.  .L3L  %                .g@@P
-                      `     _wEEf`     .    /   `  ` Z::   H2 L   `.             y@@@F
-                          ,EEF`            f~ .`     ~~    H@L`                _@@@P`
-                        .~*              .fx`.*       :`.  N@E               _g@@B`
-                                        ,FT`.`.         : .HWB             _g@@B^
-                                       .f:~~ .            .@K L         .w@@@B*
-                                      .*:.`               ~E`        ._@@@@P`
-                                     .`.`                 3`      _w@@@@P*`
-                                                          f   _w@BWQBP*
-                                                        __wmWBEEHP*`
-                                                   =***```+**``
 
 
+```markdown
+[ Lihat ASCII Logo](./logo.txt)
 
-
-
----
+```
 
 ## Daftar isi
 
