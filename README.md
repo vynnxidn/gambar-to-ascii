@@ -10,7 +10,7 @@ Matriks ASCII V2 bukan sekadar pengubah piksel menjadi karakter. Setiap karakter
 
 
 
-<pre>
+```
 
      
 
@@ -64,7 +64,7 @@ Matriks ASCII V2 bukan sekadar pengubah piksel menjadi karakter. Setiap karakter
 
 
 
-</pre>
+```
 
 ## Daftar isi
 
