@@ -2,14 +2,6 @@
 
 # Matriks ASCII V2 — Shape Preserving & Crop Control
 
-> **Alat konversi gambar ke ASCII art yang dirancang untuk mempertahankan bentuk, siluet, dan distribusi terang-gelap ketika gambar dipadatkan menjadi grid karakter.**
-
-Matriks ASCII V2 bukan sekadar pengubah piksel menjadi karakter. Setiap karakter yang dikeluarkan dipilih dengan membandingkan kepadatan tinta dan pola bagian dalam glyph terhadap sampel gambar. V2 juga menyediakan pengaturan crop, padding, pengolahan nada, grid karakter, dan pelestarian tepi agar area penting pada gambar tidak mudah hilang.
-
-
-
-
-
 ```
 
      
@@ -48,23 +40,13 @@ Matriks ASCII V2 bukan sekadar pengubah piksel menjadi karakter. Setiap karakter
     t^Z  ~._____aE-<* __P,:    ,c`~x` _BP`    .F       lWu `i`d@L                      2@@F
       `x    ``_. ' _#EF:~`  .<fxF*`. /`       F      . `E|  3B_dBL                    2@@F
        ~..~~`` __mE3F`   ..33=*` .<`         `    . .*  ``  fE9&DL'                  2@@B
-         ,~ _a@F**`    .:~`.,=`.<`_a'               3`a      BHHB.\                 2@@B`
-           `        .~`_.<*`  `_wEf`            .  .*Z.*.  .L3L  %                .g@@P
-                      `     _wEEf`     .    /   `  ` Z::   H2 L   `.             y@@@F
-                          ,EEF`            f~ .`     ~~    H@L`                _@@@P`
-                        .~*              .fx`.*       :`.  N@E               _g@@B`
-                                        ,FT`.`.         : .HWB             _g@@B^
-                                       .f:~~ .            .@K L         .w@@@B*
-                                      .*:.`               ~E`        ._@@@@P`
-                                     .`.`                 3`      _w@@@@P*`
-                                                          f   _w@BWQBP*
-                                                        __wmWBEEHP*`
-                                                   =***```+**``
-
-
-
-
+         ,~ _a@F**`    .:~`.,=`.<`_a'               3`a      BHHB.\                 
 ```
+
+> **Alat konversi gambar ke ASCII art yang dirancang untuk mempertahankan bentuk, siluet, dan distribusi terang-gelap ketika gambar dipadatkan menjadi grid karakter.**
+
+Matriks ASCII V2 bukan sekadar pengubah piksel menjadi karakter. Setiap karakter yang dikeluarkan dipilih dengan membandingkan kepadatan tinta dan pola bagian dalam glyph terhadap sampel gambar. V2 juga menyediakan pengaturan crop, padding, pengolahan nada, grid karakter, dan pelestarian tepi agar area penting pada gambar tidak mudah hilang.
+
 
 ## Daftar isi
 
