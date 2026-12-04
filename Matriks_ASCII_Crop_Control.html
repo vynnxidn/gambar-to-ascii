@@ -1,0 +1,896 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Matriks ASCII</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Space+Grotesk:wght@600&display=swap">
+<style>
+/* Layout: sumber di kiri atas, pengaturan di kiri bawah, hasil ASCII di kanan; di HP menumpuk: sumber, hasil, pengaturan. */
+:root {
+  --bg: #EDEFF3;
+  --panel: #FFFFFF;
+  --surface: #F4F6F9;
+  --fg: #14181F;
+  --muted: #566070;
+  --line: #D3D9E2;
+  --accent: #2D55D8;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #DCE4FA;
+  --out-dark-bg: #0B0D10;
+  --out-dark-fg: #E9ECEF;
+  --out-light-bg: #F6F6F2;
+  --out-light-fg: #14161A;
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, Menlo, monospace;
+  --r: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1115; --panel: #171C23; --surface: #1D232C; --fg: #E7EAEF; --muted: #9AA4B2;
+    --line: #2B333E; --accent: #86A2FF; --accent-fg: #0B1020; --accent-soft: #232D4D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1115; --panel: #171C23; --surface: #1D232C; --fg: #E7EAEF; --muted: #9AA4B2;
+  --line: #2B333E; --accent: #86A2FF; --accent-fg: #0B1020; --accent-soft: #232D4D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-ui); font-size: 14px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+}
+.app { max-width: 1280px; margin: 0 auto; }
+h1 { font-family: var(--font-head); font-weight: 600; font-size: 28px; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-family: var(--font-head); font-weight: 600; font-size: 17px; margin: 0 0 4px; text-wrap: balance; }
+.lede { margin: 0 0 20px; color: var(--muted); max-width: 70ch; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.layout {
+  display: grid; gap: 20px 28px; align-items: start;
+  grid-template-columns: 330px minmax(0, 1fr);
+  grid-template-areas: "src main" "ctl main";
+}
+.area-src { grid-area: src; } .area-main { grid-area: main; min-width: 0; } .area-ctl { grid-area: ctl; }
+@media (max-width: 880px) {
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "src" "main" "ctl"; }
+}
+.blk { border-top: 1px solid var(--line); padding-top: 14px; min-width: 0; }
+.grp { padding-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
+.grp + .grp { border-top: 1px solid var(--line); padding-top: 14px; }
+.grp h3 { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0; font-weight: 600; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.row label { font-weight: 500; }
+output { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
+.hint { color: var(--muted); font-size: 12.5px; margin: 0; }
+input[type="range"] { width: 100%; accent-color: var(--accent); margin: 2px 0; }
+
+.drop {
+  display: flex; flex-direction: column; gap: 2px; padding: 16px; border: 1.5px dashed var(--line); border-radius: var(--r);
+  background: var(--surface); cursor: pointer; text-align: left;
+}
+.drop:hover, .drop.over, .drop:focus-within { border-color: var(--accent); background: var(--accent-soft); }
+.drop b { font-weight: 600; }
+.drop span { color: var(--muted); font-size: 12.5px; }
+.btn {
+  font: inherit; font-weight: 500; padding: 7px 12px; border-radius: var(--r); border: 1px solid var(--line);
+  background: var(--panel); color: var(--fg); cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn.sm { padding: 4px 9px; font-size: 12.5px; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--panel); }
+.seg label { cursor: pointer; }
+.seg span { display: block; padding: 6px 12px; font-weight: 500; }
+.seg input:checked + span { background: var(--accent); color: var(--accent-fg); }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -2px; }
+.num { display: flex; align-items: center; gap: 8px; }
+.num input[type="number"] {
+  width: 64px; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--panel); color: var(--fg); font-variant-numeric: tabular-nums;
+}
+.num .x { color: var(--muted); }
+.num .eq { color: var(--muted); font-size: 13px; }
+.txt {
+  width: 100%; font-family: var(--font-mono); font-size: 14px; padding: 8px; border: 1px solid var(--line); border-radius: var(--r);
+  background: var(--panel); color: var(--fg); resize: vertical; min-height: 64px;
+}
+select {
+  font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); color: var(--fg); width: 100%;
+}
+.check { display: flex; gap: 8px; align-items: center; }
+.check input { accent-color: var(--accent); }
+.pxinfo { background: var(--accent-soft); border-radius: var(--r); padding: 8px 10px; font-size: 13px; }
+.pxinfo b { font-variant-numeric: tabular-nums; }
+
+.bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.tabs { display: inline-flex; gap: 2px; border-bottom: 1px solid var(--line); }
+.tabs button {
+  font: inherit; font-weight: 500; padding: 7px 12px; background: none; border: 0; border-bottom: 2px solid transparent;
+  color: var(--muted); cursor: pointer; margin-bottom: -1px;
+}
+.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.tools .size { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.tools .size input { width: 110px; }
+
+.stage {
+  background: var(--paper-bg); color: var(--paper-fg); border-radius: 8px; padding: 16px; overflow: auto;
+  max-height: 80vh; min-height: 240px;
+}
+.stage[data-paper="dark"] { --paper-bg: var(--out-dark-bg); --paper-fg: var(--out-dark-fg); }
+.stage[data-paper="light"] { --paper-bg: var(--out-light-bg); --paper-fg: var(--out-light-fg); }
+.ascii {
+  margin: 0; font-family: var(--font-mono); font-size: 8px; line-height: 1.2; letter-spacing: 0; white-space: pre;
+  width: max-content; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; font-kerning: none;
+}
+.legend { margin: 0 0 10px; font-size: 12.5px; opacity: 0.7; }
+.figs { display: flex; flex-wrap: wrap; gap: 16px; }
+.fig { flex: 1 1 260px; max-width: 420px; margin: 0; min-width: 0; }
+.fbox { position: relative; width: 100%; background: repeating-conic-gradient(rgba(128,128,128,.16) 0 25%, transparent 0 50%) 0 0 / 16px 16px; }
+.fbox canvas { display: block; width: 100%; height: 100%; }
+.fig figcaption { font-size: 12.5px; opacity: 0.75; margin-top: 6px; }
+.status { margin: 10px 0 0; color: var(--muted); font-size: 12.5px; min-height: 1.5em; }
+
+.matrix { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 18px; }
+.matrix .intro { color: var(--muted); max-width: 75ch; margin: 0 0 12px; }
+.ramp { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+.ramp code {
+  font-family: var(--font-mono); font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
+  padding: 6px 10px; overflow-wrap: anywhere; min-width: 0; letter-spacing: 0.04em;
+}
+.glyphs {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 6px; max-height: 460px; overflow: auto; padding: 2px;
+}
+.gcard {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; border: 1px solid var(--line);
+  border-radius: var(--r); background: var(--panel); color: var(--fg); cursor: pointer; font: inherit;
+}
+.gcard:hover { border-color: var(--accent); }
+.gcard[aria-pressed="false"] { opacity: 0.35; }
+.gch { font-family: var(--font-mono); font-size: 20px; line-height: 1; height: 22px; }
+.gmini { display: grid; width: 24px; height: 48px; border: 1px solid var(--line); background: var(--surface); }
+.gmini i { display: block; background: var(--fg); }
+.gpct { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="app">
+  <header>
+    <h1>Matriks ASCII</h1>
+    <p class="lede">Gambar dibaca dari sumber beresolusi tinggi. Setiap sel mengambil sampel terang-gelap dan tepi lokal, lalu memilih karakter dengan pola yang paling mendekati bentuk sumber. Fokusnya menjaga siluet dan struktur saat jumlah karakter dibatasi.</p>
+  </header>
+
+  <div class="layout">
+    <section class="blk area-src" aria-label="Gambar sumber">
+      <div class="grp">
+        <h3>Gambar</h3>
+        <label class="drop" id="drop">
+          <b>Pilih atau letakkan gambar</b>
+          <span>PNG, JPG, WebP. Bisa juga ditempel dengan Ctrl+V.</span>
+          <input class="sr-only" type="file" id="file" accept="image/*">
+        </label>
+        <div class="btnrow"><button class="btn" id="demo" type="button">Pakai contoh burung hantu</button></div>
+        <p class="hint" id="srcName">Contoh bawaan.</p>
+        <p class="hint">Hewan dengan latar polos dan cahaya dari satu sisi hasilnya paling tajam.</p>
+      </div>
+    </section>
+
+    <section class="area-main" aria-label="Hasil">
+      <div class="bar">
+        <div class="tabs" role="tablist" aria-label="Tampilan hasil">
+          <button role="tab" type="button" id="tab-ascii" data-view="ascii" aria-selected="true" aria-controls="p-ascii">ASCII</button>
+          <button role="tab" type="button" id="tab-map" data-view="map" aria-selected="false" aria-controls="p-map">Peta 0-9</button>
+          <button role="tab" type="button" id="tab-cmp" data-view="cmp" aria-selected="false" aria-controls="p-cmp">Sumber dan olahan</button>
+        </div>
+        <div class="tools">
+          <div class="size"><label for="size">Huruf</label><input type="range" id="size" min="3" max="18" step="0.5" value="8"><output id="sizeVal">8 px</output></div>
+          <button class="btn sm" type="button" id="fitBtn">Pas lebar</button>
+          <button class="btn sm primary" type="button" id="copyBtn">Salin teks</button>
+        </div>
+      </div>
+      <div class="stage" id="stage" data-paper="dark">
+        <div id="p-ascii" role="tabpanel" aria-labelledby="tab-ascii"><pre class="ascii" id="out" aria-label="Hasil ASCII"></pre></div>
+        <div id="p-map" role="tabpanel" aria-labelledby="tab-map" hidden>
+          <p class="legend">Tiap angka adalah rata-rata tinta satu karakter: 0 = kosong, 9 = paling padat.</p>
+          <pre class="ascii" id="map" aria-label="Peta kepadatan"></pre>
+        </div>
+        <div id="p-cmp" role="tabpanel" aria-labelledby="tab-cmp" hidden>
+          <div class="figs">
+            <figure class="fig"><div class="fbox" id="boxSrc"><canvas id="cSrc"></canvas></div><figcaption>Sumber</figcaption></figure>
+            <figure class="fig"><div class="fbox" id="boxPro"><canvas id="cPro"></canvas></div><figcaption>Olahan: satu piksel di sini adalah satu kotak kecil yang dibaca pencocok</figcaption></figure>
+          </div>
+        </div>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="blk area-ctl" aria-label="Pengaturan">
+      <div class="grp">
+        <h3>Ukuran</h3>
+        <div class="row"><label for="cols">Lebar hasil</label><output id="colsVal">110 karakter</output></div>
+        <input type="range" id="cols" min="30" max="220" step="2" value="110">
+        <div class="row"><span style="font-weight:500">Kotak per karakter</span></div>
+        <div class="num">
+          <input type="number" id="gx" min="1" max="8" value="4" aria-label="Kotak mendatar">
+          <span class="x">×</span>
+          <input type="number" id="gy" min="1" max="8" value="4" aria-label="Kotak menurun">
+          <span class="eq" id="gEq">= 16 kotak</span>
+        </div>
+        <div class="btnrow" id="gChips">
+          <button class="btn sm" type="button" data-g="2x2">2×2</button>
+          <button class="btn sm" type="button" data-g="2x4">2×4</button>
+          <button class="btn sm" type="button" data-g="4x4">4×4</button>
+          <button class="btn sm" type="button" data-g="6x6">6×6</button>
+          <button class="btn sm" type="button" data-g="8x8">8×8</button>
+        </div>
+        <div class="pxinfo" id="pxInfo">Satu karakter merangkum sekitar 0 piksel gambar.</div>
+        <p class="hint">Kotak per karakter menambah detail pola di dalam sel. Lebar hasil menambah jumlah sel; pelestarian tepi membantu bentuk tetap terbaca saat sel sedikit.</p>
+      </div>
+
+      <div class="grp">
+        <h3>Crop dan ruang tepi</h3>
+        <p class="hint">Potong sisi gambar agar objek memakai lebih banyak sel. Nilai 0% berarti tidak dipotong.</p>
+        <div class="row"><label for="cropTop">Potong atas</label><output id="cropTopVal">0%</output></div>
+        <input type="range" id="cropTop" min="0" max="45" value="0">
+        <div class="row"><label for="cropRight">Potong kanan</label><output id="cropRightVal">0%</output></div>
+        <input type="range" id="cropRight" min="0" max="45" value="0">
+        <div class="row"><label for="cropBottom">Potong bawah</label><output id="cropBottomVal">0%</output></div>
+        <input type="range" id="cropBottom" min="0" max="45" value="0">
+        <div class="row"><label for="cropLeft">Potong kiri</label><output id="cropLeftVal">0%</output></div>
+        <input type="range" id="cropLeft" min="0" max="45" value="0">
+        <div class="row"><label for="padding">Padding luar</label><output id="paddingVal">0%</output></div>
+        <input type="range" id="padding" min="0" max="25" value="0">
+        <div class="btnrow">
+          <button class="btn sm" type="button" id="resetCrop">Reset crop</button>
+          <button class="btn sm" type="button" id="tightCrop">Crop rapat otomatis</button>
+        </div>
+        <p class="hint">Crop rapat otomatis mendeteksi area yang berbeda dari warna sudut gambar. Untuk latar yang kompleks, sesuaikan slider manual.</p>
+      </div>
+
+      <div class="grp">
+        <h3>Latar dan nada</h3>
+        <div class="seg" role="radiogroup" aria-label="Latar">
+          <label><input type="radio" name="bg" value="dark" checked><span>Latar gelap</span></label>
+          <label><input type="radio" name="bg" value="light"><span>Latar terang</span></label>
+        </div>
+        <p class="hint">Di latar gelap, bagian terang gambar diberi karakter padat. Di latar terang, bagian gelap yang padat.</p>
+        <div class="row"><label for="contrast">Kontras</label><output id="contrastVal">+40</output></div>
+        <input type="range" id="contrast" min="-50" max="150" step="5" value="40">
+        <div class="row"><label for="bright">Kecerahan</label><output id="brightVal">0</output></div>
+        <input type="range" id="bright" min="-50" max="50" step="1" value="0">
+        <div class="row"><label for="gamma">Gamma</label><output id="gammaVal">1.00</output></div>
+        <input type="range" id="gamma" min="50" max="250" step="5" value="100">
+        <div class="row"><label for="detail">Penajaman detail</label><output id="detailVal">60%</output></div>
+        <input type="range" id="detail" min="0" max="200" step="5" value="60">
+        <label class="check"><input type="checkbox" id="auto" checked> Ratakan tingkat terang otomatis</label>
+      </div>
+
+      <div class="grp">
+        <h3>Pencocokan bentuk</h3>
+        <div class="row"><label for="struct">Kekuatan pola kotak</label><output id="structVal">70%</output></div>
+        <input type="range" id="struct" min="0" max="100" step="5" value="70">
+        <p class="hint">Mencocokkan susunan gelap-terang di dalam karakter.</p>
+        <div class="row"><label for="edge">Pelestarian tepi / siluet</label><output id="edgeVal">65%</output></div>
+        <input type="range" id="edge" min="0" max="100" step="5" value="65">
+        <p class="hint">Mempertahankan batas terang-gelap saat gambar dipadatkan ke jumlah sel yang sedikit.</p>
+      </div>
+
+      <div class="grp">
+        <h3>Karakter yang dipakai</h3>
+        <label class="sr-only" for="preset">Set bawaan</label>
+        <select id="preset">
+          <option value="all">Semua ASCII (94 karakter)</option>
+          <option value="classic">Ramp klasik</option>
+          <option value="ten">Ramp 10 tingkat</option>
+          <option value="punct">Tanda baca dan simbol saja</option>
+          <option value="alnum">Huruf dan angka saja</option>
+          <option value="file">Gaya file kamu</option>
+        </select>
+        <label class="sr-only" for="charset">Daftar karakter</label>
+        <textarea class="txt" id="charset" spellcheck="false" autocomplete="off"></textarea>
+        <label class="check"><input type="checkbox" id="space" checked> Sertakan spasi (kosong)</label>
+        <p class="hint">Ketik karakter apa saja, urutan tidak penting. Klik kartu di bawah untuk mematikan satu karakter.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="matrix" aria-label="Matriks karakter">
+    <h2>Matriks tiap karakter</h2>
+    <p class="intro">Tiap karakter diukur lewat kotak yang sama dengan gambar. Warna gelap di kotak mini berarti bagian itu berisi tinta. Persen adalah tingkat tinta relatif terhadap karakter terpadat di set ini.</p>
+    <div class="ramp">
+      <span class="hint">Urutan dari paling kosong ke paling padat:</span>
+      <code id="rampTxt"></code>
+      <button class="btn sm" type="button" id="rampCopy">Salin urutan</button>
+    </div>
+    <div class="glyphs" id="glyphs"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const LINE_H = 1.2;
+  const FONT = '"JetBrains Mono", ui-monospace, Consolas, Menlo, monospace';
+  let RW = 0.6;
+
+  const printable = () => { let s = ''; for (let c = 33; c <= 126; c++) s += String.fromCharCode(c); return s; };
+  const PRESETS = {
+    all: printable,
+    classic: () => '.\'`^",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$',
+    ten: () => '.:-=+*#%@',
+    punct: () => printable().replace(/[A-Za-z0-9]/g, ''),
+    alnum: () => printable().replace(/[^A-Za-z0-9]/g, ''),
+    file: () => '.\',:`_°¨ªºoijdpgbksLI?7S4Z8%$¬•█'
+  };
+
+  const state = { src: null, view: 'ascii', fit: true, fs: 8, cols: 110, disabled: new Set(), text: '', mapText: '', ramp: '', matrixDirty: true };
+
+  /* ---------- glyph fingerprints ---------- */
+  const glyph = { c: null, g: null, W: 0, H: 0, base: 0, fs: 48 };
+  const fpCache = new Map();
+  function initGlyph() {
+    const fs = glyph.fs;
+    const c = document.createElement('canvas');
+    let g = c.getContext('2d', { willReadFrequently: true });
+    g.font = fs + 'px ' + FONT;
+    const m = g.measureText('M');
+    RW = m.width / fs || 0.6;
+    const W = Math.max(4, Math.round(RW * fs));
+    const H = Math.round(LINE_H * fs);
+    c.width = W; c.height = H;
+    g = c.getContext('2d', { willReadFrequently: true });
+    g.font = fs + 'px ' + FONT;
+    const asc = m.fontBoundingBoxAscent != null ? m.fontBoundingBoxAscent : 0.8 * fs;
+    const desc = m.fontBoundingBoxDescent != null ? m.fontBoundingBoxDescent : 0.25 * fs;
+    glyph.c = c; glyph.g = g; glyph.W = W; glyph.H = H;
+    glyph.base = (H - (asc + desc)) / 2 + asc;
+    fpCache.clear();
+  }
+  function getFP(ch, gx, gy) {
+    const key = gx + 'x' + gy;
+    let map = fpCache.get(key);
+    if (!map) { map = new Map(); fpCache.set(key, map); }
+    let r = map.get(ch);
+    if (r) return r;
+    const { g, W, H, base } = glyph;
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#000'; g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+    g.font = glyph.fs + 'px ' + FONT;
+    g.fillText(ch, 0, base);
+    const d = g.getImageData(0, 0, W, H).data;
+    const N = gx * gy;
+    const f = new Float32Array(N), n = new Float32Array(N);
+    for (let y = 0; y < H; y++) {
+      const by = Math.min(gy - 1, Math.floor(y * gy / H));
+      for (let x = 0; x < W; x++) {
+        const bx = Math.min(gx - 1, Math.floor(x * gx / W));
+        const k = by * gx + bx;
+        f[k] += d[(y * W + x) * 4 + 3]; n[k]++;
+      }
+    }
+    let sum = 0;
+    for (let k = 0; k < N; k++) { f[k] = n[k] ? f[k] / (n[k] * 255) : 0; sum += f[k]; }
+    r = { f, mean: sum / N };
+    map.set(ch, r);
+    return r;
+  }
+
+  /* ---------- parameters ---------- */
+  const clampInt = (v, lo, hi, d) => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+  function params() {
+    return {
+      cols: clampInt($('cols').value, 30, 220, 110),
+      gx: clampInt($('gx').value, 1, 8, 4),
+      gy: clampInt($('gy').value, 1, 8, 4),
+      dark: document.querySelector('input[name=bg]:checked').value === 'dark',
+      contrast: +$('contrast').value, bright: +$('bright').value, gamma: +$('gamma').value / 100,
+      detail: +$('detail').value / 100, auto: $('auto').checked, struct: +$('struct').value / 100,
+      edge: +$('edge').value / 100, space: $('space').checked,
+      cropTop: +$('cropTop').value / 100, cropRight: +$('cropRight').value / 100,
+      cropBottom: +$('cropBottom').value / 100, cropLeft: +$('cropLeft').value / 100,
+      padding: +$('padding').value / 100
+    };
+  }
+  function getChars() {
+    const seen = new Set(), out = [];
+    for (const ch of Array.from($('charset').value)) {
+      if (/\s/.test(ch) || seen.has(ch)) continue;
+      seen.add(ch); out.push(ch);
+    }
+    return out;
+  }
+  function prepareSet(p) {
+    const N = p.gx * p.gy;
+    const list = [];
+    if (p.space) list.push({ ch: ' ', f: new Float32Array(N), mean: 0 });
+    for (const c of getChars()) {
+      if (state.disabled.has(c)) continue;
+      const r = getFP(c, p.gx, p.gy);
+      list.push({ ch: c, f: r.f, mean: r.mean });
+    }
+    let mx = 0;
+    for (const x of list) mx = Math.max(mx, x.mean);
+    if (mx <= 0) mx = 1;
+    const K = list.length;
+    const F = new Float32Array(K * N), M = new Float32Array(K);
+    list.forEach((x, k) => {
+      for (let i = 0; i < N; i++) F[k * N + i] = Math.min(1, x.f[i] / mx);
+      M[k] = Math.min(1, x.mean / mx);
+    });
+    return { K, N, chars: list.map((x) => x.ch), F, M, mx };
+  }
+
+  /* ---------- image processing ---------- */
+  function resample(src, w, h) {
+    let cur = src;
+    let cw = src.naturalWidth || src.width, ch = src.naturalHeight || src.height;
+    while (cw >= w * 2 && ch >= h * 2) {
+      const nw = Math.max(w, Math.floor(cw / 2)), nh = Math.max(h, Math.floor(ch / 2));
+      const t = document.createElement('canvas'); t.width = nw; t.height = nh;
+      const tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high'; tg.drawImage(cur, 0, 0, nw, nh);
+      cur = t; cw = nw; ch = nh;
+    }
+    const out = document.createElement('canvas'); out.width = w; out.height = h;
+    const og = out.getContext('2d', { willReadFrequently: true });
+    og.imageSmoothingEnabled = true; og.imageSmoothingQuality = 'high';
+    og.drawImage(cur, 0, 0, w, h);
+    return out;
+  }
+  function boxBlur(src, W, H, r) {
+    const tmp = new Float32Array(W * H), out = new Float32Array(W * H), d = 2 * r + 1;
+    for (let y = 0; y < H; y++) {
+      const o = y * W; let acc = 0;
+      for (let k = -r; k <= r; k++) acc += src[o + Math.min(W - 1, Math.max(0, k))];
+      for (let x = 0; x < W; x++) {
+        tmp[o + x] = acc / d;
+        acc += src[o + Math.min(W - 1, x + r + 1)] - src[o + Math.max(0, x - r)];
+      }
+    }
+    for (let x = 0; x < W; x++) {
+      let acc = 0;
+      for (let k = -r; k <= r; k++) acc += tmp[Math.min(H - 1, Math.max(0, k)) * W + x];
+      for (let y = 0; y < H; y++) {
+        out[y * W + x] = acc / d;
+        acc += tmp[Math.min(H - 1, y + r + 1) * W + x] - tmp[Math.max(0, y - r) * W + x];
+      }
+    }
+    return out;
+  }
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  function analyze(p) {
+    // Pangkas sumber sebelum membentuk grid agar area kosong tidak memakan sel.
+    const iw = state.src.w, ih = state.src.h;
+    const scale = Math.min(1, 1800 / Math.max(iw, ih));
+    const SW = Math.max(1, Math.round(iw * scale));
+    const SH = Math.max(1, Math.round(ih * scale));
+    const sourceCanvas = document.createElement('canvas');
+    sourceCanvas.width = SW; sourceCanvas.height = SH;
+    const sourceCtx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+    sourceCtx.imageSmoothingEnabled = true;
+    sourceCtx.imageSmoothingQuality = 'high';
+    sourceCtx.drawImage(state.src.el, 0, 0, SW, SH);
+    const pixels = sourceCtx.getImageData(0, 0, SW, SH).data;
+
+    const left = Math.min(0.45, p.cropLeft), right = Math.min(0.45, p.cropRight);
+    const top = Math.min(0.45, p.cropTop), bottom = Math.min(0.45, p.cropBottom);
+    const cropX = SW * left, cropY = SH * top;
+    const cropW = Math.max(SW * 0.1, SW * (1 - left - right));
+    const cropH = Math.max(SH * 0.1, SH * (1 - top - bottom));
+    const padX = cropW * p.padding, padY = cropH * p.padding;
+    const viewX = cropX - padX, viewY = cropY - padY;
+    const viewW = cropW + 2 * padX, viewH = cropH + 2 * padY;
+
+    const cols = p.cols;
+    const rows = Math.max(1, Math.round(cols * (viewH / viewW) * (RW / LINE_H)));
+    const W = cols * p.gx, H = rows * p.gy;
+    const bgL = p.dark ? 0 : 1;
+    const L = new Float32Array(W * H), edgeMap = new Float32Array(W * H);
+    const samplesPerAxis = 4;
+
+    function sampleLum(x, y) {
+      if (x < 0 || y < 0 || x >= SW || y >= SH) return bgL;
+      const i = (y * SW + x) * 4, alpha = pixels[i + 3] / 255;
+      const lum = (0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2]) / 255;
+      return alpha * lum + (1 - alpha) * bgL;
+    }
+
+    for (let ty = 0; ty < H; ty++) {
+      const y0 = viewY + ty * viewH / H, y1 = viewY + (ty + 1) * viewH / H;
+      for (let tx = 0; tx < W; tx++) {
+        const x0 = viewX + tx * viewW / W, x1 = viewX + (tx + 1) * viewW / W;
+        let sum = 0, sumSq = 0, minLum = 1, maxLum = 0, gradSum = 0, count = 0;
+        for (let sy = 0; sy < samplesPerAxis; sy++) {
+          const py = Math.floor(y0 + (sy + 0.5) * (y1 - y0) / samplesPerAxis);
+          for (let sx = 0; sx < samplesPerAxis; sx++) {
+            const px = Math.floor(x0 + (sx + 0.5) * (x1 - x0) / samplesPerAxis);
+            const lum = sampleLum(px, py);
+            sum += lum; sumSq += lum * lum;
+            minLum = Math.min(minLum, lum); maxLum = Math.max(maxLum, lum); count++;
+            const stepX = Math.max(1, Math.round((x1 - x0) / samplesPerAxis));
+            const stepY = Math.max(1, Math.round((y1 - y0) / samplesPerAxis));
+            gradSum += Math.abs(lum - sampleLum(px + stepX, py));
+            gradSum += Math.abs(lum - sampleLum(px, py + stepY));
+          }
+        }
+        const mean = sum / count;
+        const variance = Math.max(0, sumSq / count - mean * mean);
+        const gradient = gradSum / (count * 2);
+        const edge = clamp01(Math.max(gradient * 2.8, (maxLum - minLum) * 0.65, Math.sqrt(variance) * 1.7));
+        const i = ty * W + tx, boost = p.edge * edge * 0.72;
+        L[i] = clamp01(0.5 + (mean - 0.5) * (1 + boost));
+        edgeMap[i] = edge;
+      }
+    }
+
+    if (p.auto) {
+      const hist = new Uint32Array(256);
+      for (let i = 0; i < L.length; i++) hist[Math.min(255, Math.floor(L[i] * 255))]++;
+      const n = L.length; let cum = 0, lo = 0, hi = 1;
+      for (let i = 0; i < 256; i++) { cum += hist[i]; if (cum >= n * 0.02) { lo = i / 255; break; } }
+      cum = 0;
+      for (let i = 0; i < 256; i++) { cum += hist[i]; if (cum >= n * 0.98) { hi = (i + 1) / 255; break; } }
+      if (hi - lo > 0.08) { const k = 1 / (hi - lo); for (let i = 0; i < L.length; i++) L[i] = clamp01((L[i] - lo) * k); }
+    }
+    if (p.detail > 0) {
+      const B = boxBlur(L, W, H, 2);
+      for (let i = 0; i < L.length; i++) L[i] = clamp01(L[i] + p.detail * (L[i] - B[i]));
+    }
+    const contrast = 1 + p.contrast / 100;
+    for (let i = 0; i < L.length; i++) {
+      const value = clamp01((L[i] - 0.5) * contrast + 0.5 + p.bright / 100);
+      L[i] = Math.pow(value, p.gamma);
+    }
+    return { L, edgeMap, W, H, cols, rows };
+  }
+  function match(an, p, set) {
+    const { L, edgeMap, W, cols, rows } = an;
+    const { gx, gy } = p, N = gx * gy;
+    const target = new Float32Array(N);
+    const targetEdges = new Float32Array(N);
+    const lines = [], maps = [];
+
+    for (let r = 0; r < rows; r++) {
+      let line = '', mapLine = '';
+      for (let c = 0; c < cols; c++) {
+        let mean = 0;
+        for (let sy = 0; sy < gy; sy++) {
+          const offset = (r * gy + sy) * W + c * gx;
+          for (let sx = 0; sx < gx; sx++) {
+            const i = sy * gx + sx;
+            const value = L[offset + sx];
+            target[i] = p.dark ? value : 1 - value;
+            targetEdges[i] = edgeMap[offset + sx];
+            mean += target[i];
+          }
+        }
+        mean /= N;
+
+        let best = Infinity, bestIndex = 0;
+        for (let k = 0; k < set.K; k++) {
+          const offset = k * N;
+          const meanDiff = mean - set.M[k];
+          let patternError = 0, edgeError = 0, gradientError = 0;
+
+          for (let i = 0; i < N; i++) {
+            const diff = target[i] - set.F[offset + i];
+            patternError += diff * diff;
+            edgeError += targetEdges[i] * diff * diff;
+          }
+
+          // Cocokkan arah perubahan tinta secara horizontal dan vertikal.
+          if (gx > 1 || gy > 1) {
+            for (let y = 0; y < gy; y++) {
+              for (let x = 0; x < gx; x++) {
+                const i = y * gx + x;
+                if (x + 1 < gx) {
+                  const diff = (target[i + 1] - target[i]) - (set.F[offset + i + 1] - set.F[offset + i]);
+                  gradientError += diff * diff;
+                }
+                if (y + 1 < gy) {
+                  const diff = (target[i + gx] - target[i]) - (set.F[offset + i + gx] - set.F[offset + i]);
+                  gradientError += diff * diff;
+                }
+              }
+            }
+          }
+
+          const gradientPairs = Math.max(1, (gx - 1) * gy + (gy - 1) * gx);
+          const score =
+            (1 - p.struct) * meanDiff * meanDiff +
+            p.struct * (patternError / N) +
+            p.edge * 0.30 * (edgeError / N) +
+            p.edge * 0.45 * (gradientError / gradientPairs);
+
+          if (score < best) { best = score; bestIndex = k; }
+        }
+
+        line += set.chars[bestIndex];
+        mapLine += Math.min(9, Math.floor(mean * 10));
+      }
+      lines.push(line.replace(/\s+$/, ''));
+      maps.push(mapLine);
+    }
+    return { text: lines.join('\n'), mapText: maps.join('\n') };
+  }
+  /* ---------- source ---------- */
+  function drawDemo() {
+    const c = document.createElement('canvas'); c.width = 640; c.height = 640;
+    const g = c.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, 640, 640);
+    const glow = g.createRadialGradient(480, 150, 10, 480, 150, 430);
+    glow.addColorStop(0, 'rgba(255,255,255,.20)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, 640, 640);
+    const lit = (cx, cy, r1) => {
+      const gr = g.createRadialGradient(cx, cy, 8, cx, cy, r1);
+      gr.addColorStop(0, '#f4f4f4'); gr.addColorStop(0.35, '#bcbcbc'); gr.addColorStop(0.7, '#555'); gr.addColorStop(1, '#101010');
+      return gr;
+    };
+    // dahan
+    const br = g.createLinearGradient(0, 540, 0, 595);
+    br.addColorStop(0, '#a9a9a9'); br.addColorStop(0.5, '#454545'); br.addColorStop(1, '#0e0e0e');
+    g.fillStyle = br; g.beginPath(); g.roundRect(40, 545, 560, 42, 20); g.fill();
+    g.fillStyle = '#222'; g.beginPath(); g.ellipse(120, 566, 16, 9, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(500, 560, 12, 7, 0, 0, Math.PI * 2); g.fill();
+    // badan
+    g.fillStyle = lit(410, 300, 340); g.beginPath(); g.ellipse(320, 395, 165, 200, 0, 0, Math.PI * 2); g.fill();
+    // bulu dada
+    g.lineWidth = 3; g.lineCap = 'round';
+    for (let y = 330, row = 0; y <= 530; y += 26, row++) {
+      for (let x = 190 + (row % 2) * 17; x <= 450; x += 34) {
+        const e = Math.pow((x - 320) / 125, 2) + Math.pow((y - 410) / 150, 2);
+        if (e >= 1) continue;
+        const a = 0.12 + Math.max(0, Math.min(1, (x - 190) / 260)) * 0.5;
+        g.strokeStyle = 'rgba(255,255,255,' + a.toFixed(2) + ')';
+        g.beginPath(); g.arc(x, y, 16, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+      }
+    }
+    // sayap
+    const wl = g.createLinearGradient(110, 0, 240, 0); wl.addColorStop(0, '#0a0a0a'); wl.addColorStop(1, '#3a3a3a');
+    g.fillStyle = wl; g.beginPath(); g.moveTo(175, 300);
+    g.bezierCurveTo(105, 430, 135, 540, 240, 556); g.bezierCurveTo(215, 470, 205, 380, 175, 300); g.fill();
+    const wr = g.createLinearGradient(400, 0, 520, 0); wr.addColorStop(0, '#4a4a4a'); wr.addColorStop(1, '#bdbdbd');
+    g.fillStyle = wr; g.beginPath(); g.moveTo(465, 300);
+    g.bezierCurveTo(535, 430, 505, 540, 400, 556); g.bezierCurveTo(425, 470, 435, 380, 465, 300); g.fill();
+    // kepala
+    g.fillStyle = lit(400, 170, 300); g.beginPath(); g.ellipse(320, 240, 152, 130, 0, 0, Math.PI * 2); g.fill();
+    // jambul
+    const tl = g.createLinearGradient(180, 100, 270, 190); tl.addColorStop(0, '#2d2d2d'); tl.addColorStop(1, '#6a6a6a');
+    g.fillStyle = tl; g.beginPath(); g.moveTo(182, 190); g.lineTo(204, 92); g.lineTo(272, 140); g.closePath(); g.fill();
+    const tr = g.createLinearGradient(440, 100, 460, 190); tr.addColorStop(0, '#f0f0f0'); tr.addColorStop(1, '#7c7c7c');
+    g.fillStyle = tr; g.beginPath(); g.moveTo(458, 190); g.lineTo(436, 92); g.lineTo(368, 140); g.closePath(); g.fill();
+    // mata
+    [[262, 246], [378, 246]].forEach(([x, y], i) => {
+      const disc = g.createRadialGradient(x + 12, y - 14, 4, x, y, 72);
+      disc.addColorStop(0, '#f2f2f2'); disc.addColorStop(1, i ? '#b0b0b0' : '#6f6f6f');
+      g.fillStyle = disc; g.beginPath(); g.arc(x, y, 68, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#0d0d0d'; g.lineWidth = 7; g.stroke();
+      const iris = g.createRadialGradient(x + 6, y - 6, 3, x, y, 38);
+      iris.addColorStop(0, '#8a8a8a'); iris.addColorStop(1, '#161616');
+      g.fillStyle = iris; g.beginPath(); g.arc(x, y, 38, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, 18, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 11, y - 12, 7, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(x - 9, y + 10, 3, 0, Math.PI * 2); g.fill();
+    });
+    // alis
+    g.strokeStyle = '#050505'; g.lineWidth = 9; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(205, 195); g.quadraticCurveTo(262, 170, 318, 205); g.stroke();
+    g.beginPath(); g.moveTo(435, 195); g.quadraticCurveTo(378, 170, 322, 205); g.stroke();
+    // paruh
+    const bk = g.createLinearGradient(300, 270, 345, 340); bk.addColorStop(0, '#e2e2e2'); bk.addColorStop(1, '#3d3d3d');
+    g.fillStyle = bk; g.beginPath(); g.moveTo(320, 262); g.lineTo(297, 306); g.lineTo(320, 342); g.lineTo(343, 306); g.closePath(); g.fill();
+    // cakar
+    g.strokeStyle = '#cfcfcf'; g.lineWidth = 6;
+    [[270, 535], [370, 535]].forEach(([x, y]) => {
+      for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(x + k * 12, y); g.lineTo(x + k * 16, y + 22); g.stroke(); }
+    });
+    return c;
+  }
+  function setSource(el, w, h, name) {
+    state.src = { el, w: w || 512, h: h || 512 };
+    $('srcName').textContent = name;
+    schedule();
+  }
+  function loadFile(f) {
+    if (!f || !/^image\//.test(f.type)) { setStatus('File itu bukan gambar. Coba PNG, JPG, atau WebP.'); return; }
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => setSource(img, img.naturalWidth, img.naturalHeight, f.name);
+      img.onerror = () => setStatus('Gambar tidak bisa dibaca. Coba format lain.');
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(f);
+  }
+
+  /* ---------- rendering ---------- */
+  let pending = false;
+  function schedule() { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; render(); }); }
+  function setStatus(t) { $('status').textContent = t; }
+  function setFs(fs) {
+    state.fs = fs;
+    $('out').style.fontSize = fs + 'px'; $('map').style.fontSize = fs + 'px';
+    $('size').value = fs; $('sizeVal').textContent = (Math.round(fs * 10) / 10) + ' px';
+  }
+  function fit() {
+    if (!state.fit) return;
+    const st = $('stage'), cs = getComputedStyle(st);
+    const avail = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (avail > 0) setFs(Math.max(3, Math.min(18, avail / (state.cols * RW))));
+  }
+  function readouts(p) {
+    $('colsVal').textContent = p.cols + ' karakter';
+    $('contrastVal').textContent = (p.contrast > 0 ? '+' : '') + p.contrast;
+    $('brightVal').textContent = (p.bright > 0 ? '+' : '') + p.bright;
+    $('gammaVal').textContent = p.gamma.toFixed(2);
+    $('detailVal').textContent = Math.round(p.detail * 100) + '%';
+    $('structVal').textContent = Math.round(p.struct * 100) + '%';
+    $('edgeVal').textContent = Math.round(p.edge * 100) + '%';
+    $('cropTopVal').textContent = Math.round(p.cropTop * 100) + '%';
+    $('cropRightVal').textContent = Math.round(p.cropRight * 100) + '%';
+    $('cropBottomVal').textContent = Math.round(p.cropBottom * 100) + '%';
+    $('cropLeftVal').textContent = Math.round(p.cropLeft * 100) + '%';
+    $('paddingVal').textContent = Math.round(p.padding * 100) + '%';
+    $('gEq').textContent = '= ' + (p.gx * p.gy) + ' kotak';
+  }
+  function render() {
+    if (!state.src) return;
+    const p = params();
+    readouts(p);
+    if (state.matrixDirty) { renderMatrix(p); state.matrixDirty = false; }
+    const set = prepareSet(p);
+    if (set.K === 0) { $('out').textContent = ''; $('map').textContent = ''; setStatus('Tidak ada karakter yang aktif. Aktifkan minimal satu karakter atau sertakan spasi.'); return; }
+    const an = analyze(p);
+    const res = match(an, p, set);
+    state.text = res.text; state.mapText = res.mapText; state.cols = p.cols;
+    $('stage').dataset.paper = p.dark ? 'dark' : 'light';
+    $('out').textContent = res.text; $('map').textContent = res.mapText;
+    fit();
+    drawCompare(an, p);
+    const pxPer = Math.round((state.src.w / an.cols) * (state.src.h / an.rows));
+    $('pxInfo').innerHTML = 'Satu karakter merangkum sekitar <b>' + pxPer.toLocaleString('id-ID') + ' piksel</b> gambar, dibaca lewat <b>' + (p.gx * p.gy) + ' kotak</b>.';
+    setStatus(an.cols + ' × ' + an.rows + ' karakter (' + (an.cols * an.rows).toLocaleString('id-ID') + ' sel), ' + set.K + ' karakter aktif.');
+  }
+  function drawCompare(an, p) {
+    const s = state.src, cs = $('cSrc');
+    const sw = Math.min(s.w, 640), sh = Math.round(sw * s.h / s.w);
+    cs.width = sw; cs.height = sh;
+    const sg = cs.getContext('2d'); sg.clearRect(0, 0, sw, sh); sg.drawImage(s.el, 0, 0, sw, sh);
+    $('boxSrc').style.aspectRatio = s.w + ' / ' + s.h;
+    const cp = $('cPro'); cp.width = an.W; cp.height = an.H;
+    const pg = cp.getContext('2d'); const id = pg.createImageData(an.W, an.H);
+    for (let i = 0, j = 0; i < an.L.length; i++, j += 4) { const v = Math.round(an.L[i] * 255); id.data[j] = v; id.data[j + 1] = v; id.data[j + 2] = v; id.data[j + 3] = 255; }
+    pg.putImageData(id, 0, 0);
+    cp.style.imageRendering = 'pixelated';
+    $('boxPro').style.aspectRatio = (an.cols * RW) + ' / ' + (an.rows * LINE_H);
+  }
+
+  function renderMatrix(p) {
+    const N = p.gx * p.gy;
+    const all = getChars();
+    const items = all.map((ch) => { const r = getFP(ch, p.gx, p.gy); return { ch, f: r.f, mean: r.mean }; });
+    if (p.space) items.push({ ch: ' ', f: new Float32Array(N), mean: 0 });
+    let mx = 0;
+    for (const x of items) if (!state.disabled.has(x.ch)) mx = Math.max(mx, x.mean);
+    if (mx <= 0) mx = 1;
+    items.sort((a, b) => a.mean - b.mean);
+    const wrap = $('glyphs'); wrap.textContent = '';
+    items.forEach((x) => {
+      const on = !state.disabled.has(x.ch);
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'gcard'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const pct = Math.round(Math.min(1, x.mean / mx) * 100);
+      const shown = x.ch === ' ' ? 'spasi' : x.ch;
+      b.setAttribute('aria-label', 'Karakter ' + shown + ', tinta ' + pct + ' persen, ' + (on ? 'aktif' : 'dimatikan'));
+      b.title = 'Klik untuk ' + (on ? 'mematikan' : 'mengaktifkan');
+      const ch = document.createElement('div'); ch.className = 'gch'; ch.textContent = x.ch === ' ' ? '␣' : x.ch;
+      const mini = document.createElement('div'); mini.className = 'gmini';
+      mini.style.gridTemplateColumns = 'repeat(' + p.gx + ', 1fr)'; mini.style.gridTemplateRows = 'repeat(' + p.gy + ', 1fr)';
+      for (let i = 0; i < N; i++) { const c = document.createElement('i'); c.style.opacity = Math.min(1, x.f[i] / mx).toFixed(2); mini.appendChild(c); }
+      const pc = document.createElement('div'); pc.className = 'gpct'; pc.textContent = pct + '%';
+      b.append(ch, mini, pc);
+      b.addEventListener('click', () => {
+        if (state.disabled.has(x.ch)) state.disabled.delete(x.ch); else state.disabled.add(x.ch);
+        state.matrixDirty = true; schedule();
+      });
+      wrap.appendChild(b);
+    });
+    state.ramp = items.filter((x) => !state.disabled.has(x.ch)).map((x) => x.ch).join('');
+    $('rampTxt').textContent = state.ramp.replace(/ /g, '␣') || '(kosong)';
+  }
+
+  /* ---------- copy ---------- */
+  async function copyText(text, node, okMsg) {
+    try { await navigator.clipboard.writeText(text); setStatus(okMsg); }
+    catch (e) {
+      try { const r = document.createRange(); r.selectNodeContents(node); const s = getSelection(); s.removeAllRanges(); s.addRange(r); setStatus('Teks sudah terpilih. Tekan Ctrl+C atau tahan lalu pilih Salin.'); }
+      catch (e2) { setStatus('Penyalinan ditolak di sini. Pilih teks hasil secara manual.'); }
+    }
+  }
+
+  /* ---------- wiring ---------- */
+  ['cols', 'contrast', 'bright', 'gamma', 'detail', 'struct', 'edge', 'cropTop', 'cropRight', 'cropBottom', 'cropLeft', 'padding'].forEach((id) => $(id).addEventListener('input', schedule));
+  $('resetCrop').addEventListener('click', () => {
+    ['cropTop', 'cropRight', 'cropBottom', 'cropLeft', 'padding'].forEach((id) => { $(id).value = 0; });
+    schedule();
+  });
+  $('tightCrop').addEventListener('click', () => {
+    if (!state.src) return;
+    const img = state.src.el;
+    const w = Math.min(480, img.naturalWidth || img.width);
+    const h = Math.max(1, Math.round(w * (img.naturalHeight || img.height) / (img.naturalWidth || img.width)));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data;
+    const corners = [0, (w - 1) * 4, ((h - 1) * w) * 4, (h * w - 1) * 4];
+    const bg = [0, 1, 2].map(ch => corners.reduce((sum, i) => sum + d[i + ch], 0) / 4);
+    let minX = w, minY = h, maxX = -1, maxY = -1;
+    for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+      const i = (y * w + x) * 4;
+      const diff = Math.abs(d[i] - bg[0]) + Math.abs(d[i + 1] - bg[1]) + Math.abs(d[i + 2] - bg[2]);
+      if (d[i + 3] > 12 && diff > 34) {
+        minX = Math.min(minX, x); minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+      }
+    }
+    if (maxX < minX || maxY < minY) { setStatus('Crop otomatis tidak menemukan batas objek yang jelas. Atur crop manual.'); return; }
+    const margin = 0.015;
+    $('cropLeft').value = Math.min(45, Math.max(0, Math.round((minX / w - margin) * 100)));
+    $('cropTop').value = Math.min(45, Math.max(0, Math.round((minY / h - margin) * 100)));
+    $('cropRight').value = Math.min(45, Math.max(0, Math.round(((w - 1 - maxX) / w - margin) * 100)));
+    $('cropBottom').value = Math.min(45, Math.max(0, Math.round(((h - 1 - maxY) / h - margin) * 100)));
+    schedule();
+    setStatus('Crop rapat diterapkan. Geser slider untuk menyempurnakan batas objek.');
+  });
+  ['gx', 'gy'].forEach((id) => $(id).addEventListener('input', () => { state.matrixDirty = true; schedule(); }));
+  $('auto').addEventListener('change', schedule);
+  document.querySelectorAll('input[name=bg]').forEach((r) => r.addEventListener('change', schedule));
+  $('space').addEventListener('change', () => { state.matrixDirty = true; schedule(); });
+  $('charset').addEventListener('input', () => { state.matrixDirty = true; schedule(); });
+  $('preset').addEventListener('change', () => { $('charset').value = PRESETS[$('preset').value](); state.disabled.clear(); state.matrixDirty = true; schedule(); });
+  $('gChips').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-g]'); if (!b) return;
+    const [x, y] = b.dataset.g.split('x'); $('gx').value = x; $('gy').value = y; state.matrixDirty = true; schedule();
+  });
+  $('demo').addEventListener('click', () => setSource(drawDemo(), 640, 640, 'Contoh burung hantu (gambar buatan, bukan fotomu).'));
+  $('file').addEventListener('change', (e) => loadFile(e.target.files[0]));
+  const drop = $('drop');
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => loadFile(e.dataTransfer.files[0]));
+  document.addEventListener('paste', (e) => {
+    const it = Array.from(e.clipboardData ? e.clipboardData.items : []).find((i) => i.type.indexOf('image/') === 0);
+    if (it) loadFile(it.getAsFile());
+  });
+  document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
+    state.view = b.dataset.view;
+    document.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
+    ['ascii', 'map', 'cmp'].forEach((v) => { $('p-' + v).hidden = v !== state.view; });
+  }));
+  $('size').addEventListener('input', () => { state.fit = false; setFs(+$('size').value); });
+  $('fitBtn').addEventListener('click', () => { state.fit = true; fit(); });
+  $('copyBtn').addEventListener('click', () => {
+    if (state.view === 'map') copyText(state.mapText, $('map'), 'Peta 0-9 tersalin.');
+    else copyText(state.text, $('out'), 'Teks ASCII tersalin.');
+  });
+  $('rampCopy').addEventListener('click', () => copyText(state.ramp, $('rampTxt'), 'Urutan karakter tersalin.'));
+  if (window.ResizeObserver) new ResizeObserver(() => fit()).observe($('stage'));
+
+  /* ---------- start ---------- */
+  $('charset').value = PRESETS.all();
+  initGlyph();
+  setSource(drawDemo(), 640, 640, 'Contoh burung hantu (gambar buatan, bukan fotomu).');
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('48px "JetBrains Mono"').then(() => { initGlyph(); state.matrixDirty = true; schedule(); }).catch(() => {});
+  }
+})();
+</script>
+
+</body></html>
